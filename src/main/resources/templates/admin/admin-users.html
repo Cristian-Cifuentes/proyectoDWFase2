@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios - Codifica con Guali</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --accent: #ff9800;
+            --border: #444;
+            --text-primary: #fff;
+            --text-secondary: #ddd;
+            --text-muted: #aaa;
+            --hover-bg: #2c3e50;
+            --table-header: #333;
+            --table-row-even: #262626;
+            --success-bg: #1e3a2a;
+            --success-border: #27ae60;
+            --success-text: #a8e6cf;
+            --error-bg: #3a1e1e;
+            --error-border: #e74c3c;
+            --error-text: #ffcdd2;
+            --link: #3498db;
+            --link-hover: #ff9800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        /* Encabezado */
+        .header {
+            padding: 32px 40px 24px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Contenido */
+        .users-content {
+            padding: 32px 40px;
+        }
+
+        /* Mensajes */
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid;
+        }
+
+        .message-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .message-error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-color: var(--error-border);
+        }
+
+        /* Tabla */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+            margin-bottom: 32px;
+        }
+
+        .admin-table thead th {
+            background-color: var(--table-header);
+            color: var(--accent);
+            text-align: left;
+            padding: 16px 14px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .admin-table tbody td {
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .admin-table tbody tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .admin-table tbody tr:nth-child(even) {
+            background-color: var(--table-row-even);
+        }
+
+        .admin-table tbody tr:nth-child(even):hover {
+            background-color: var(--hover-bg);
+        }
+
+        .actions a {
+            color: var(--link);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 16px;
+            transition: color 0.2s ease;
+        }
+
+        .actions a:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+        }
+
+        .actions a:last-child {
+            margin-right: 0;
+        }
+
+        /* Navegación debajo */
+        .admin-nav {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 0 40px 32px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            background-color: #7f8c8d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .nav-button:hover {
+            background-color: #6c7a7d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-button:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .nav-button.add-new {
+            background-color: #27ae60;
+        }
+
+        .nav-button.add-new:hover {
+            background-color: #219653;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 20px auto;
+            }
+
+            .header, .users-content, .admin-nav {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .admin-nav {
+                justify-content: center;
+            }
+
+            .nav-button {
+                min-width: 130px;
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+
+            .admin-table thead {
+                display: none;
+            }
+
+            .admin-table tbody td {
+                display: block;
+                text-align: right;
+                padding: 12px;
+                position: relative;
+                border-bottom: none;
+            }
+
+            .admin-table tbody td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 12px;
+                font-weight: 600;
+                color: var(--accent);
+                text-transform: uppercase;
+                font-size: 11px;
+                letter-spacing: 0.5px;
+            }
+
+            .admin-table tbody tr {
+                margin-bottom: 16px;
+                display: block;
+                background: #222;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+
+            .actions {
+                text-align: right;
+                padding-top: 8px;
+            }
+
+            .actions a {
+                display: inline-block;
+                margin: 0 8px 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Encabezado -->
+        <div class="header">
+            <h1>Gestión de Administradores</h1>
+            <p>Listado completo de usuarios con rol de administrador</p>
+        </div>
+
+        <!-- Contenido -->
+        <div class="users-content">
+            <!-- Mensajes -->
+            <div th:if="${message}" class="message message-success" th:text="${message}"></div>
+            <div th:if="${error}" class="message message-error" th:text="${error}"></div>
+
+            <!-- Tabla de usuarios -->
+            <table class="admin-table" th:if="${users != null and !users.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td data-label="Usuario" th:text="${user.username}">admin</td>
+                        <td class="actions" data-label="Acciones">
+                            <a th:href="@{/admin/users/edit/{id}(id=${user.id})}">Editar</a>
+                            <a th:href="@{/admin/users/delete/{id}(id=${user.id})}"
+                               onclick="return confirm('¿Estás seguro de que quieres eliminar a este usuario?')">
+                                Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Estado vacío -->
+            <div class="empty-state" th:if="${users == null || users.isEmpty()}">
+                <div class="icon">Users</div>
+                <div>No hay administradores registrados.</div>
+            </div>
+        </div>
+
+        <!-- Navegación debajo -->
+        <div class="admin-nav">
+            <a th:href="@{/configurar}" class="nav-button">Configuracin</a>
+            <a th:href="@{/admin/log}" class="nav-button">Bitácora</a>
+            <a th:href="@{/admin/stats}" class="nav-button">Estadísticas</a>
+            <a th:href="@{/}" class="nav-button">Juego</a>
+            <a th:href="@{/admin/users/new}" class="nav-button add-new">Añadir usuario</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Estadísticas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --accent: #ff9800;
+            --border: #444;
+            --text-primary: #fff;
+            --text-secondary: #ddd;
+            --text-muted: #aaa;
+            --hover-bg: #2c3e50;
+            --success: #4CAF50;
+            --fail: #e74c3c;
+            --input-bg: #333;
+            --input-border: #555;
+            --btn-filter: #3498db;
+            --btn-filter-hover: #2980b9;
+            --btn-clear: #e67e22;
+            --btn-clear-hover: #d35400;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        /* Encabezado */
+        .header {
+            padding: 32px 40px 24px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Contenido */
+        .stats-content {
+            padding: 32px 40px;
+        }
+
+        /* Filtro por fechas */
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            background: #333;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #ccc;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .filter-group input[type="date"] {
+            padding: 10px 12px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            transition: all 0.25s ease;
+        }
+
+        .filter-group input[type="date"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 8px rgba(255, 152, 0, 0.3);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            min-width: 100px;
+            text-align: center;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-filter {
+            background-color: var(--btn-filter);
+        }
+
+        .btn-filter:hover {
+            background-color: var(--btn-filter-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-clear {
+            background-color: var(--btn-clear);
+        }
+
+        .btn-clear:hover {
+            background-color: var(--btn-clear-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Lista vertical de estadísticas */
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #222;
+            padding: 18px 22px;
+            border-radius: 12px;
+            border-left: 4px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+            border-left-color: var(--accent);
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .stat-title {
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.8px;
+        }
+
+        .filter-indicator {
+            font-size: 11px;
+            color: #777;
+            font-style: italic;
+            margin-left: 6px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-success { color: var(--success); }
+        .stat-fail { color: var(--fail); }
+
+        /* Navegación debajo */
+        .admin-nav {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 0 40px 32px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            background-color: #7f8c8d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .nav-button:hover {
+            background-color: #6c7a7d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-button:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 20px auto;
+            }
+
+            .header, .stats-content, .admin-nav {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                min-width: auto;
+            }
+
+            .filter-actions {
+                justify-content: center;
+            }
+
+            .admin-nav {
+                justify-content: center;
+            }
+
+            .nav-button {
+                min-width: 130px;
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .stat-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 12px;
+            }
+
+            .stat-label {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group label {
+                margin-bottom: 6px;
+            }
+
+            .admin-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Encabezado -->
+        <div class="header">
+            <h1>Estadísticas</h1>
+            <p>Métricas clave del juego en tiempo real</p>
+        </div>
+
+        <!-- Contenido -->
+        <div class="stats-content">
+            <!-- Filtro por fechas -->
+            <form th:action="@{/admin/stats}" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label for="startDate">Desde:</label>
+                    <input type="date" id="startDate" name="startDate" th:value="${startDate}">
+                </div>
+                <div class="filter-group">
+                    <label for="endDate">Hasta:</label>
+                    <input type="date" id="endDate" name="endDate" th:value="${endDate}">
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-filter">Filtrar</button>
+                </div>
+            </form>
+
+            <!-- Lista vertical de estadísticas -->
+            <div class="stats-list">
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-icon">👁️</div>
+                        <div>
+                            <div class="stat-title">
+                                Total de Visitas
+                                <span class="filter-indicator" th:if="${!#strings.isEmpty(startDate)}">(Filtrado)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-value" th:text="${totalVisits}">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-icon">🎮</div>
+                        <div>
+                            <div class="stat-title">
+                                Total de Partidas
+                                <span class="filter-indicator" th:if="${!#strings.isEmpty(startDate)}">(Filtrado)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-value" th:text="${totalPlays}">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-icon">✅</div>
+                        <div>
+                            <div class="stat-title">
+                                Misiones Exitosas
+                                <span class="filter-indicator" th:if="${!#strings.isEmpty(startDate)}">(Filtrado)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-value stat-success" th:text="${totalSuccess}">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">
+                        <div class="stat-icon">❌</div>
+                        <div>
+                            <div class="stat-title">
+                                Misiones Fallidas
+                                <span class="filter-indicator" th:if="${!#strings.isEmpty(startDate)}">(Filtrado)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-value stat-fail" th:text="${totalFail}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navegación debajo -->
+        <div class="admin-nav">
+            <a th:href="@{/admin/users}" class="nav-button">Volver</a>
+        </div>
+    </div>
+</body>
+</html>

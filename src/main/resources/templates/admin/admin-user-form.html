@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Gestión de Usuario</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --accent: #ff9800;
+            --border: #444;
+            --text-primary: #fff;
+            --text-secondary: #ddd;
+            --text-muted: #aaa;
+            --hover-bg: #2c3e50;
+            --input-bg: #333;
+            --input-border: #555;
+            --input-focus: #3a3a3a;
+            --btn-primary: #2ecc71;
+            --btn-primary-hover: #27ae60;
+            --btn-secondary: #7f8c8d;
+            --btn-secondary-hover: #6c7a7d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        /* Encabezado */
+        .header {
+            padding: 32px 40px 24px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Formulario */
+        .form-content {
+            padding: 32px 40px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ccc;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: var(--input-focus);
+            box-shadow: 0 0 12px rgba(255, 152, 0, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #888;
+            font-style: italic;
+        }
+
+        /* Acciones del formulario */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 0 40px 32px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            min-width: 140px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--btn-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--btn-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: var(--btn-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--btn-secondary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 20px auto;
+            }
+
+            .header, .form-content, .form-actions {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-actions {
+                justify-content: center;
+            }
+
+            .btn {
+                min-width: 120px;
+                padding: 11px 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Encabezado -->
+        <div class="header">
+            <h1 th:text="${pageTitle}">Creación de Usuario</h1>
+            <p th:if="${user.id == null}">Complete los datos para crear un nuevo usuario</p>
+            <p th:if="${user.id != null}">Edite los datos del usuario seleccionado</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-content">
+            <form th:action="@{/admin/users/save}" th:object="${user}" method="post">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label for="username">Nombre de Usuario:</label>
+                    <input type="text" id="username" th:field="*{username}" required 
+                           placeholder="Ingrese el nombre de usuario" />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña:</label>
+                    <input type="password" id="password" th:field="*{password}"
+                           th:placeholder="${user.id == null ? 'Ingrese la contraseña' : 'Dejar en blanco para no cambiar'}"
+                           th:required="${user.id == null}" />
+                </div>
+            </form>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" 
+                    formaction="@{/admin/users/save}" formmethod="post">
+                Guardar
+            </button>
+            <a th:href="@{/admin/users}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </div>
+</body>
+</html>
